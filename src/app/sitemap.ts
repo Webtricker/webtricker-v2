@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: `${baseUrl}/contact` },
       { url: `${baseUrl}/free-consultation`, priority: 0.9 },
       { url: `${baseUrl}/services` },
+      { url: `${baseUrl}/pricing`, priority: 0.9 },
       { url: `${baseUrl}/portfolio` },
       { url: `${baseUrl}/career` },
       { url: `${baseUrl}/training` },

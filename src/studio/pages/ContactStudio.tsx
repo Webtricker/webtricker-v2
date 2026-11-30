@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { BRAND, resolvePhones } from "../brand";
+import { Arrow } from "../ui";
 import { getContactPageData } from "@/utils/pageData";
 import { getSiteConfig } from "../data";
 import StudioContactForm from "../StudioContactForm";
@@ -65,6 +67,11 @@ export default async function ContactStudio() {
             ) : null}
           </div>
           <StudioContactForm cfg={pg.form} />
+        </div>
+        <div className="wrap" style={{ marginTop: 40 }}>
+          <Link className="textlink" href="/pricing">
+            See our pricing <Arrow />
+          </Link>
         </div>
       </section>
       <section className="chapter" style={{ paddingTop: 0 }}>

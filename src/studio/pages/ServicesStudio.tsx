@@ -60,6 +60,11 @@ export default async function ServicesStudio() {
               );
             })}
           </div>
+          <div style={{ marginTop: 56 }}>
+            <Link className="textlink" href="/pricing">
+              See our pricing <Arrow />
+            </Link>
+          </div>
           {pg.bottomText?.title ? (
             <div className="eyebrow mono mute" style={{ marginTop: 80 }}>
               <span>{pg.bottomText.expression}</span>
