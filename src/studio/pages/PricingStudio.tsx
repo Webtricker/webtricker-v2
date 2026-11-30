@@ -26,7 +26,7 @@ const WhatsAppButton = ({ label, plan, solid }: { label: string; plan?: string; 
 );
 
 const PlanCard = ({ plan }: { plan: PricingPlan }) => (
-  <li className={`plan glass${plan.featured ? " plan--featured" : ""}`} id={plan.id}>
+  <li className={`plan${plan.featured ? " plan--featured" : ""}`} id={plan.id}>
     <h3>{plan.name}</h3>
     <p className="plan__desc">{plan.description}</p>
     <p className="plan__price">
@@ -48,6 +48,7 @@ export default function PricingStudio() {
   return (
     <main className="page" data-page="pricing">
       <PageHead
+        video="pricing"
         crumb="Pricing"
         title="Pricing"
         lead="Website, store, web application and monthly care plans."

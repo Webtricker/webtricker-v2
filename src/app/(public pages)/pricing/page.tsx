@@ -7,7 +7,7 @@ const URL = "https://webtricker.com/pricing";
 const TITLE = "Website Development Pricing in BDT"; // the layout appends " | Webtricker"
 const SHARE_TITLE = `${TITLE} | Webtricker`;
 const DESCRIPTION =
-  "BDT pricing for WordPress, WooCommerce, Shopify, web app and monthly care plans. Get a quote on WhatsApp.";
+  "BDT pricing for WordPress, Shopify, Laravel, Webflow, web app and monthly care plans. Get a quote on WhatsApp.";
 const IMAGE = { url: "/opengraph-image.png", width: 1200, height: 630, alt: "Webtricker pricing" };
 
 export function generateMetadata(): Metadata {
