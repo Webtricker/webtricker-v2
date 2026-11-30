@@ -133,7 +133,7 @@ export default function RootLayout({
           </ReduxProvider>
         </ThemeProvider>
         <ReactToastifyMessage />
-        <SpeedInsights />
+        {process.env.VERCEL ? <SpeedInsights /> : null}
         <DeferredAnalytics />
       </body>
     </html>

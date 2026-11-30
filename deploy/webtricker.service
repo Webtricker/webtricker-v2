@@ -1,0 +1,31 @@
+[Unit]
+Description=webtricker.com (Next.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/webtricker/current
+# Secrets live only on the server: root:root, mode 600.
+EnvironmentFile=/etc/webtricker.env
+Environment=NODE_ENV=production
+Environment=HOME=/var/lib/webtricker
+Environment=INTERNAL_ORIGIN=http://127.0.0.1:3100
+Environment=NODE_OPTIONS=--require=/var/www/webtricker/current/deploy/internal-fetch.cjs
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100
+Restart=always
+RestartSec=3
+# Node exits with 143 when systemd stops it; that is a normal stop, not a failure.
+SuccessExitStatus=143
+
+# Keep this app from starving the other sites on the same server.
+MemoryMax=1500M
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
