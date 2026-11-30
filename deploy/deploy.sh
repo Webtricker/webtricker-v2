@@ -11,5 +11,8 @@ SHA="$(git rev-parse --short=7 "$REF")"
 ID="$SHA-$(date -u +%Y%m%d%H%M%S)"
 REL="/var/www/webtricker/releases/$ID"
 
-git -c core.autocrlf=false archive --format=tar "$REF" | ssh "$HOST" "mkdir -p '$REL' && tar -x -C '$REL'"
-ssh "$HOST" "bash '$REL/deploy/release.sh' '$ID'"
+# A build is quiet for minutes at a time; keep-alives stop the connection being dropped as idle.
+SSH=(ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=10)
+
+git -c core.autocrlf=false archive --format=tar "$REF" | "${SSH[@]}" "$HOST" "mkdir -p '$REL' && tar -x -C '$REL'"
+"${SSH[@]}" "$HOST" "bash '$REL/deploy/release.sh' '$ID'"
