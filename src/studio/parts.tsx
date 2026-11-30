@@ -21,7 +21,7 @@ export function PageHead({
   crumb: React.ReactNode;
   title: string;
   lead?: string;
-  cta?: { href: string; label: string };
+  cta?: { href: string; label: string; external?: boolean };
   size?: string;
   /** Slug of the page's hero video (public/videos/pages/<slug>.mp4); registered in pageVideos.ts. */
   video?: string;
@@ -53,7 +53,11 @@ export function PageHead({
             <div style={{ display: "grid", gap: 24, justifyItems: "start" }}>
               <p className="lead lead--fade"><FadeWords text={lead} /></p>
               {cta ? (
-                <Link className="pill magnetic" href={cta.href}>
+                <Link
+                  className="pill magnetic"
+                  href={cta.href}
+                  {...(cta.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
                   <Roll>{cta.label}</Roll>
                 </Link>
               ) : null}
