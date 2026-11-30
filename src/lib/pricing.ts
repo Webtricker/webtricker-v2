@@ -11,6 +11,9 @@
  *  - Support, uptime or warranty commitments.
  *  - Whether prices include VAT/tax, domain, hosting, themes or app subscriptions.
  *  - Which plan, if any, should be highlighted (`featured`).
+ *
+ * TODO(catalog): add "laravel-development", "webflow-framer", "speed-optimisation" and "marketing-care"
+ * (prices approved for publishing on 2026-11-30) to the WhatsApp Business catalog.
  */
 
 export type PriceType = "from" | "fixed" | "monthly" | "custom";
@@ -73,15 +76,19 @@ export const PRICING_PLANS: PricingPlan[] = [
   plan("woocommerce-store", "build", "WooCommerce Store Development", "from", 30000, "An online store built with WooCommerce."),
   plan("shopify-development", "build", "Shopify Website Development", "from", 35000, "A website built on Shopify."),
   plan("custom-website", "build", "Custom Website Build", "from", 30000, "A website built to your own requirements."),
+  plan("laravel-development", "build", "Laravel Web Development", "from", 45000, "A website or web application built on Laravel."),
+  plan("webflow-framer", "build", "Webflow and Framer Motion Website", "from", 35000, "A website built in Webflow, with motion powered by Framer Motion."),
   plan("web-application", "build", "Web Application Development", "from", 70000, "A web application built to your requirements."),
   plan("enterprise", "build", "Enterprise Builds", "custom", null, "Enterprise-level builds, quoted to your requirements."),
 
   plan("ai-site-reskin", "upgrade", "AI-Built Website Reskin and Polish", "from", 20000, "A new look and polish for a website built with AI tools."),
   plan("store-migration", "upgrade", "Store Migration to Shopify or WooCommerce", "from", 25000, "Move your online store to Shopify or WooCommerce."),
   plan("seo-aeo-geo-audit", "upgrade", "Technical SEO + AEO/GEO Audit Sprint", "from", 15000, "An audit of technical SEO, answer engine and generative engine optimisation."),
+  plan("speed-optimisation", "upgrade", "Website Speed Optimisation", "from", 12000, "Make an existing website load faster and improve Core Web Vitals."),
 
   plan("essential-care", "care", "Essential Care Plan", "monthly", 25000, "Monthly care for your website."),
   plan("store-care", "care", "E-commerce Store Care", "monthly", 20000, "Monthly care for your online store."),
+  plan("marketing-care", "care", "SEO and Digital Marketing Care", "monthly", 30000, "Monthly SEO and digital marketing for your business."),
   plan("agency-retainer", "care", "Agency Retainer", "monthly", 60000, "A monthly retainer for agency work."),
 ];
 
