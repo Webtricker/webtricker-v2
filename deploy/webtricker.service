@@ -16,6 +16,8 @@ Environment=NODE_OPTIONS=--require=/var/www/webtricker/current/deploy/internal-f
 ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100
 Restart=always
 RestartSec=3
+# Node exits with 143 when systemd stops it; that is a normal stop, not a failure.
+SuccessExitStatus=143
 
 # Keep this app from starving the other sites on the same server.
 MemoryMax=1500M
