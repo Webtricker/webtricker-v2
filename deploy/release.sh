@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Runs on the server as root: release.sh <short-sha>
-# Installs and builds /var/www/webtricker/releases/<sha>, switches to it, rolls back if unhealthy.
+# Runs on the server as root: release.sh <release-id>   (<short-sha>-<timestamp>)
+# Installs and builds /var/www/webtricker/releases/<id>, switches to it, rolls back if unhealthy.
 set -euo pipefail
 
-SHA="${1:?usage: release.sh <short-sha>}"
+SHA="${1:?usage: release.sh <release-id>}"
 BASE=/var/www/webtricker
 REL="$BASE/releases/$SHA"
 PORT=3100

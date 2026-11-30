@@ -7,7 +7,9 @@ HOST="${DEPLOY_HOST:-srv727331.hstgr.cloud}"
 REF="${1:-HEAD}"
 cd "$(git rev-parse --show-toplevel)"
 SHA="$(git rev-parse --short=7 "$REF")"
-REL="/var/www/webtricker/releases/$SHA"
+# A new directory every time, so redeploying a commit never touches the running release.
+ID="$SHA-$(date -u +%Y%m%d%H%M%S)"
+REL="/var/www/webtricker/releases/$ID"
 
-git -c core.autocrlf=false archive --format=tar "$REF" | ssh "$HOST" "rm -rf '$REL' && mkdir -p '$REL' && tar -x -C '$REL'"
-ssh "$HOST" "bash '$REL/deploy/release.sh' '$SHA'"
+git -c core.autocrlf=false archive --format=tar "$REF" | ssh "$HOST" "mkdir -p '$REL' && tar -x -C '$REL'"
+ssh "$HOST" "bash '$REL/deploy/release.sh' '$ID'"
