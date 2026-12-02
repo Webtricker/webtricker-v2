@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import RateLimit from "@/models/RateLimit";
 
-/** Best-effort client IP. Vercel sets x-forwarded-for itself, so the first hop is trustworthy there. */
+/** Best-effort client IP. Nginx overwrites x-forwarded-for with the real client address, so it cannot be spoofed. */
 export const getClientIp = (req: NextRequest): string => {
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0].trim();

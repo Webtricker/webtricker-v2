@@ -9,7 +9,7 @@ import NoBlogFoundMsg from "../../blog/[slug]/components/NoBlogFoundMsg";
 // const REVALIDATE_SECONDS = 60 * 60;
 // TEMP: revalidate=0 for active dev — RESET before launch (was: 10 * 60)
 const REVALIDATE_SECONDS = 300;
-const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA || "dev").slice(0, 7);
+const BUILD = (process.env.BUILD_SHA || "dev").slice(0, 7);
 
 // Helper function to fetch a single service data
 const getServiceData = async (slug: string) => {

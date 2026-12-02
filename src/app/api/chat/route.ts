@@ -236,7 +236,7 @@ For off-topic questions, general questions, or anything outside web development 
         });
 
         // after() guarantees this runs to completion even after the response stream
-        // closes. The old void-IIFE was dropped by Vercel before Pusher could fire,
+        // closes. The old void-IIFE was dropped by the serverless host before Pusher could fire,
         // leaving the session ESCALATED in DB while the widget stayed in AI_MODE —
         // causing every subsequent request to get a 403 and appear broken.
         after(async () => {

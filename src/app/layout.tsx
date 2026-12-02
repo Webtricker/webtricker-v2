@@ -11,7 +11,6 @@ import BodyScrollController from "@/sharedComponets/DOM/BodyScrollController";
 // import LiveChat from "@/sharedComponets/DOM/LiveChat";
 import DelayedWidgets from "@/sharedComponets/DOM/DelayedWidgets";
 import SiteSchema from "@/studio/SiteSchema";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import DeferredAnalytics from "@/sharedComponets/DOM/DeferredAnalytics";
 
 // Active dev mode disabled for performance
@@ -133,7 +132,6 @@ export default function RootLayout({
           </ReduxProvider>
         </ThemeProvider>
         <ReactToastifyMessage />
-        {process.env.VERCEL ? <SpeedInsights /> : null}
         <DeferredAnalytics />
       </body>
     </html>
