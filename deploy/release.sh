@@ -48,7 +48,7 @@ if ! curl -fsS -m 20 -o /dev/null "$HEALTH"; then
 fi
 
 run "$REL" \
-  -E "VERCEL_GIT_COMMIT_SHA=$SHA" \
+  -E "BUILD_SHA=$SHA" \
   -E "INTERNAL_ORIGIN=http://127.0.0.1:$PORT" \
   -E "NODE_OPTIONS=--require=$REL/deploy/internal-fetch.cjs" \
   /usr/bin/node node_modules/next/dist/bin/next build

@@ -57,8 +57,7 @@ export const metadata: Metadata = {
 async function getCareers(): Promise<CareerListing[]> {
   try {
     const baseUrl =
-      process.env.NEXT_PUBLIC_BASE_URL ||
-      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+      process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
     const res = await fetch(`${baseUrl}/api/career?published=true&limit=100`, {
       next: { revalidate: 300 },
     });

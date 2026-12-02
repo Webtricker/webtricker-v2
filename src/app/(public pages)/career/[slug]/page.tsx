@@ -63,8 +63,7 @@ const getApplyHref = (value?: string) => {
 async function getCareer(slug: string): Promise<Career | null> {
   try {
     const baseUrl =
-      process.env.NEXT_PUBLIC_BASE_URL ||
-      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+      process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
     const res = await fetch(`${baseUrl}/api/career/${slug}`, { next: { revalidate: 300 } });
     if (!res.ok) return null;
     const data = await res.json();
@@ -77,8 +76,7 @@ async function getCareer(slug: string): Promise<Career | null> {
 async function getCareerSlugs(): Promise<{ slug: string }[]> {
   try {
     const baseUrl =
-      process.env.NEXT_PUBLIC_BASE_URL ||
-      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+      process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
     const res = await fetch(`${baseUrl}/api/career?published=true&limit=100`, {
       next: { revalidate: 300 },
     });
