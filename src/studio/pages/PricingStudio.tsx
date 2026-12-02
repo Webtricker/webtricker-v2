@@ -51,8 +51,8 @@ export default function PricingStudio() {
         video="pricing"
         crumb="Pricing"
         title="Pricing"
-        lead="Website, store, web application and monthly care plans."
-        cta={{ href: WHATSAPP_LINK, label: "Get a quote on WhatsApp", external: true }}
+        lead="Transparent pricing, built for growth: websites, stores, web apps and care plans."
+        cta={{ href: "/free-consultation", label: "Get a Custom Quote" }}
       />
       <section className="chapter" style={{ paddingTop: 0 }}>
         <div className="wrap">

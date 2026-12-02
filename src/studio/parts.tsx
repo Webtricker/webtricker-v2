@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { agencyStats, fmtNum, cld, FadeWords, MaskWords, Roll } from "./ui";
-import { PAGE_VIDEOS } from "./pageVideos";
+import { PAGE_VIDEOS, PORTRAIT_VIDEOS } from "./pageVideos";
 
 /* eslint-disable @next/next/no-img-element */
 
@@ -31,15 +31,12 @@ export function PageHead({
     <section className={hasVideo ? "pagehead pagehead--video" : "pagehead"}>
       {hasVideo ? (
         <div className="hero__video" aria-hidden="true">
-          <video
-            src={`/videos/pages/${video}.mp4`}
-            poster={`/videos/pages/${video}.webp`}
-            muted
-            loop
-            playsInline
-            autoPlay
-            preload="metadata"
-          />
+          <video poster={`/videos/pages/${video}.webp`} muted loop playsInline autoPlay preload="metadata">
+            {PORTRAIT_VIDEOS.includes(video) ? (
+              <source src={`/videos/pages/${video}-portrait.mp4`} type="video/mp4" media="(max-aspect-ratio: 1/1)" />
+            ) : null}
+            <source src={`/videos/pages/${video}.mp4`} type="video/mp4" />
+          </video>
           <div className="hero__shade" />
         </div>
       ) : null}
