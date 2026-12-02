@@ -75,7 +75,7 @@ export const PRICING_PLANS: PricingPlan[] = [
   plan("wordpress-development", "build", "WordPress Web Development", "from", 25000, "A website built on WordPress."),
   plan("woocommerce-store", "build", "WooCommerce Store Development", "from", 30000, "An online store built with WooCommerce."),
   plan("shopify-development", "build", "Shopify Website Development", "from", 35000, "A website built on Shopify."),
-  plan("custom-website", "build", "Custom Website Build", "from", 30000, "A website built to your own requirements."),
+  plan("custom-website", "build", "Custom Website Build", "from", 45000, "A website built to your own requirements."),
   plan("laravel-development", "build", "Laravel Web Development", "from", 45000, "A website or web application built on Laravel."),
   plan("webflow-framer", "build", "Webflow and Framer Motion Website", "from", 35000, "A website built in Webflow, with motion powered by Framer Motion."),
   plan("web-application", "build", "Web Application Development", "from", 70000, "A web application built to your requirements."),
