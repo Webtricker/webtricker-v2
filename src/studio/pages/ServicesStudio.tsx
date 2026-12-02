@@ -20,6 +20,7 @@ export default async function ServicesStudio() {
         crumb="Services list"
         title={pg.banner?.title || "Our Services"}
         lead={[(pg.banner?.description || "").replace(/\s*Services list\s*$/i, "").replace(/\.?\s*$/, "."), pg.servicesShotcut?.title].filter((x) => x && x !== ".").join(" ")}
+        cta={{ href: "/free-consultation", label: "Book a Free Consultation" }}
       />
       <section className="chapter">
         <div className="wrap">
