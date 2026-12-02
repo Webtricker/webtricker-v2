@@ -146,6 +146,7 @@ export default async function HomeStudio() {
           <div className="hero__foot">
             <p className="lead">{sh.lead}</p>
             <div className="clock">
+              <p className="clock__msg" data-day-msg />
               {offices.slice(0, 2).map((o: any, i: number) => (
                 <span key={o.label}>
                   <b>{o.locality}{o.region && i === 0 ? `, ${o.region}` : ""}</b>

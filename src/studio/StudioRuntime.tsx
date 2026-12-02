@@ -9,6 +9,7 @@ import Lenis from "lenis";
 import Swiper from "swiper";
 import { Autoplay, FreeMode, Keyboard, Mousewheel } from "swiper/modules";
 import "swiper/css";
+import { DAY_MESSAGES } from "./dayMessages";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -263,12 +264,22 @@ export default function StudioRuntime() {
     }
 
     /* clocks */
-    const clock = () =>
+    const clock = () => {
+      const now = new Date();
       document.querySelectorAll<HTMLElement>("[data-tz]").forEach((n) => {
         try {
-          n.textContent = new Intl.DateTimeFormat("en-GB", { timeZone: n.dataset.tz, hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date());
+          const tz = n.dataset.tz;
+          const day = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(now);
+          const time = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now);
+          n.textContent = `${day.replace(",", "")} · ${time}`;
         } catch {}
       });
+      const msg = DAY_MESSAGES[now.getDay()];
+      document.querySelectorAll<HTMLElement>("[data-day-msg]").forEach((n) => {
+        if (n.textContent !== msg) n.textContent = msg;
+      });
+    };
+    clock();
     const clockTimer = setInterval(clock, 1000);
     cleanups.push(() => clearInterval(clockTimer));
 

@@ -627,3 +627,6 @@ select.bkctl option:checked, select.bkctl option:hover{ background: #2a3350; col
 .stu .plan__price .mono{ color: rgba(242,240,235,.78); }
 .stu .plan-end{ display: flex; flex-direction: column; align-items: flex-start; gap: 20px; margin-top: 48px; }
 .stu .plan-end p{ margin: 0; }
+
+/* Home hero: a short message for the visitor's day, above the office clocks */
+.stu .clock__msg{ margin: 0 0 10px; min-height: 2.6em; font: italic 400 16px/1.3 var(--f-newsreader), Georgia, serif; color: #8fd3ff; letter-spacing: 0; }
