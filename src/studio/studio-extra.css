@@ -197,6 +197,7 @@
 .stu .pagehead--video .wrap{ width: 100%; }
 /* Pricing: its video carries its own message in the upper part, so only the bottom (under the heading) is darkened */
 .stu [data-page="pricing"] .pagehead--video .hero__shade{ background: linear-gradient(180deg, rgba(6, 10, 24, .3) 0%, rgba(6, 10, 24, 0) 20%, rgba(6, 10, 24, .1) 55%, rgba(6, 10, 24, .88) 100%); }
+.stu [data-page="pricing"] .pagehead--video .hero__video video{ object-position: 50% 0; }
 
 /* About: real team photos */
 .stu .officegrid{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); }
