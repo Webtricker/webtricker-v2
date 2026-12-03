@@ -49,9 +49,12 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith("/category/")) {
     const id = pathname.slice("/category/".length);
     if (await categoryMissing(id)) {
-      // Clone nextUrl so the rewrite stays internal; behind Nginx request.url says https://localhost, which Next would proxy.
+      // Behind Nginx, X-Forwarded-Proto makes nextUrl https while the app itself listens on plain http.
+      // Next only treats a rewrite as internal when the origins match, so force http here (otherwise it
+      // tries to proxy https://localhost:3100 and fails with a 500).
       const url = request.nextUrl.clone();
       url.pathname = "/_not-found";
+      url.protocol = "http:";
       return NextResponse.rewrite(url, { status: 404 });
     }
     return NextResponse.next();
