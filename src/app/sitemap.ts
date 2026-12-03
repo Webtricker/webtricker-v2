@@ -2,7 +2,6 @@ import { MetadataRoute } from "next";
 import {
   getServicesData,
   getPortfoliosData,
-  getCategories,
   getAllBlogSlugs,
 } from "@/utils/pageData";
 
@@ -65,20 +64,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })
     );
 
-    // ==== Dynamic: Categories ====
-    const categories = (await getCategories()) || [];
-    const categoryPages: MetadataRoute.Sitemap = categories.map((category) => ({
-      url: `${baseUrl}/category/${category._id}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    }));
-
     // ==== Dynamic: Blog posts ====
+    // No lastmod: updatedAt was bulk-rewritten on 2026-11-17 and there is no real content-modified date.
     const blogs = (await getAllBlogSlugs()) || [];
     const blogPages: MetadataRoute.Sitemap = blogs.map(
-      (blog: { slug: string; updatedAt?: string }) => ({
+      (blog: { slug: string }) => ({
         url: `${baseUrl}/blog/${encodeURIComponent(blog.slug)}`,
-        ...(blog.updatedAt && { lastModified: new Date(blog.updatedAt) }),
         changeFrequency: "weekly" as const,
         priority: 0.8,
       })
@@ -103,7 +94,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...trainingPages,
       ...servicePages,
       ...portfolioPages,
-      ...categoryPages,
       ...blogPages,
       ...careerPages,
     ];

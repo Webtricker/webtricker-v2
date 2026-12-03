@@ -25,11 +25,32 @@ function cleanBlogSlug(slug: string): string {
     .replace(/^-+|-+$/g, "");       // trim leading/trailing hyphens
 }
 
-export function proxy(request: NextRequest) {
+// Category archive ids are Mongo ObjectIds. Unknown or malformed ids get their 404 here: the page itself
+// streams under the root loading boundary, so by the time it calls notFound() a 200 has already been sent.
+const OBJECT_ID = /^[a-f\d]{24}$/i;
+async function categoryMissing(id: string): Promise<boolean> {
+  if (!OBJECT_ID.test(id)) return true;
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/categories/${id}`);
+    if (!res.ok) return false; // API trouble: let the page decide rather than report the category as gone
+    const data = await res.json();
+    return !(data?.success && data.category?.name);
+  } catch {
+    return false;
+  }
+}
+
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Skip excluded/static files
   if (isExcluded(pathname)) return NextResponse.next();
+
+  if (pathname.startsWith("/category/")) {
+    const id = pathname.slice("/category/".length);
+    if (await categoryMissing(id)) return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
+    return NextResponse.next();
+  }
 
   // 301-redirect dirty blog slugs to their clean equivalents
   if (pathname.startsWith("/blog/")) {

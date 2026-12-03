@@ -1,5 +1,6 @@
-import Container from "@/sharedComponets/ui/wrapper/Container";
-import React from "react";
+import { cache } from "react";
+import { notFound } from "next/navigation";
+import { Types } from "mongoose";
 import Link from "next/link";
 import shortLogo from "@/assets/images/home/webtricker-w.png";
 import { getPostsData } from "@/utils/pageData";
@@ -8,12 +9,16 @@ import { Arrow, fmtDate, stripHtml } from "@/studio/ui";
 
 /* eslint-disable @next/next/no-img-element */
 
-// get category related posts data
-async function getCategoryPosts(id: string) {
-  return fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/categories/${id}`).then(
-    (res) => res.json()
-  );
-}
+const isObjectId = (id: string) => /^[a-f\d]{24}$/i.test(id) && Types.ObjectId.isValid(id);
+
+/** null = malformed or unknown id (page returns 404); a failing API throws, so an outage is not reported as "gone". */
+const getCategory = cache(async (id: string): Promise<{ name: string } | null> => {
+  if (!isObjectId(id)) return null;
+  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/categories/${id}`);
+  if (!res.ok) throw new Error(`Category API returned ${res.status}`);
+  const data = await res.json();
+  return data?.success && data.category?.name ? data.category : null;
+});
 
 // TEMP: revalidate=0 for active dev — RESET before launch (was: 120)
 export const revalidate = 86400;
@@ -25,10 +30,9 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }) {
   const id = (await params).id;
-  const data = await getCategoryPosts(id);
-
-  if (!data.success) return { title: "Invalid category" };
-  const categoryName = data?.category?.name;
+  const category = await getCategory(id);
+  if (!category) notFound();
+  const categoryName = category.name;
 
   return {
     title: `${categoryName}`,
@@ -58,6 +62,8 @@ export async function generateMetadata({
       images: [shortLogo.src],
     },
 
+    // Thin, ID-based archive pages: keep them reachable but out of the index; follow the post links.
+    robots: { index: false, follow: true },
     alternates: {
       canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/category/${id}`,
     },
@@ -74,15 +80,9 @@ export default async function CategoryPage({
   params: Promise<{ id: string }>;
 }) {
   const id = (await params).id;
-  const data = await getCategoryPosts(id);
-
-  if (!data.success)
-    return (
-      <Container>
-        <h1 className="text-center">Invalid category</h1>
-      </Container>
-    );
-  const catName = data.category?.name;
+  const category = await getCategory(id);
+  if (!category) notFound();
+  const catName = category.name;
   const posts = ((await getPostsData(999)) as any[]).filter((p) => p?.slug && [nameOf(p.category), p.category?._id, p.category].includes(catName) || [p.category?._id, p.category].includes(id));
   return (
     <main className="page" data-page="journal">
