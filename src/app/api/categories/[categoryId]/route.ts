@@ -4,9 +4,15 @@ import { verifyAdmin } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 export const DELETE = async (
-    _: NextRequest,
+    req: NextRequest,
     { params }: { params: Promise<{ categoryId: string }> }
 ) => {
+    // Only signed-in admins may delete (the proxy does not cover /api routes).
+    try {
+        await verifyAdmin(req);
+    } catch {
+        return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+    }
     const asyncParams = await params;
     const id = asyncParams.categoryId;
     try {
