@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import cloudinary from '@/lib/cloudinary';
-import { verifyAdmin } from '@/utils/validator';
+import { adminGuard, verifyAdmin } from '@/utils/validator';
 import dbConnect from '@/lib/dbConnect';
 import Media from '@/models/Media';
 import { IMedia } from '@/models/Media';
@@ -58,6 +58,10 @@ async function uploadFileToCloudinary(file: File, name?: string): Promise<IMedia
 }
 
 export async function POST(req: NextRequest) {
+    // Check the admin login before looking at the request.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     const contentType = req.headers.get('content-type') || '';
     if (!contentType.includes('multipart/form-data')) {
         return NextResponse.json(
@@ -68,11 +72,11 @@ export async function POST(req: NextRequest) {
 
     try {
         await dbConnect();
-        await verifyAdmin(req);
     } catch (error) {
+        console.error("Upload: database connection failed", error);
         return NextResponse.json(
-            { success: false, message: (error as Error).message },
-            { status: 401 }
+            { success: false, message: "Internal Server Error" },
+            { status: 500 }
         );
     }
 

@@ -1,6 +1,6 @@
 import dbConnect from "@/lib/dbConnect";
 import Category from "@/models/Category";
-import { verifyAdmin } from "@/utils/validator";
+import { adminGuard, verifyAdmin } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 export const DELETE = async (
@@ -9,7 +9,8 @@ export const DELETE = async (
 ) => {
     // Only signed-in admins may delete (the proxy does not cover /api routes).
     try {
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
     } catch {
         return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
     }
@@ -38,7 +39,8 @@ export const PUT = async (
     const { categoryId: id } = await params;
     try {
         await dbConnect();
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
         const { name } = await req.json();
         if (!name || typeof name !== 'string') {
             return NextResponse.json({ success: false, message: 'Name is required' }, { status: 400 });

@@ -2,7 +2,7 @@ import connectToDatabase from "@/lib/dbConnect";
 import Post from "@/models/Posts";
 import "@/models/Category";
 import Tag from "@/models/Tag";
-import { authScopedHeaders, isAdminRequest, verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, adminGuard, verifyAdmin } from "@/utils/validator";
 import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -142,7 +142,8 @@ export const GET = async (req: NextRequest) => {
 export const POST = async (req: NextRequest) => {
   try {
     await connectToDatabase();
-    await verifyAdmin(req);
+    const denied = await adminGuard(req);
+    if (denied) return denied;
 
     const body = await req.json();
     const data = body?.data || body;

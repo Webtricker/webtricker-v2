@@ -1,12 +1,13 @@
 import connectToDatabase from "@/lib/dbConnect";
 import Testimonial from "@/models/Testimonials";
-import { verifyAdmin } from "@/utils/validator";
+import { adminGuard, verifyAdmin } from "@/utils/validator";
 
 import { NextRequest, NextResponse } from "next/server";
 export const POST = async (req: NextRequest) => {
     try {
         await connectToDatabase();
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
 
         const data = await req.json() || {};
         if (!data) {

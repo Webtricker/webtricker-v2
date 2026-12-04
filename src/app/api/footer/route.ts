@@ -1,13 +1,14 @@
 import connectToDatabase from "@/lib/dbConnect";
 import Footer from "@/models/Footer";
-import { verifyAdmin } from "@/utils/validator";
+import { adminGuard, verifyAdmin } from "@/utils/validator";
 
 import { NextRequest, NextResponse } from "next/server";
 
 export const PUT = async (req: NextRequest) => {
     try {
         await connectToDatabase();
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
 
         // Expect a single data object from the request body
         const { id, data } = await req.json();
@@ -49,7 +50,8 @@ export const PUT = async (req: NextRequest) => {
 export const POST = async (req: NextRequest) => {
     try {
         await connectToDatabase();
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
 
         // Expect a single data object from the request body
         const { data } = await req.json();

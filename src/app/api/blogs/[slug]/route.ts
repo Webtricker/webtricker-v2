@@ -4,7 +4,7 @@ import connectToDatabase from "@/lib/dbConnect";
 import Post from "@/models/Posts";
 import "@/models/Category";
 import "@/models/Tag";
-import { authScopedHeaders, isAdminRequest, verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, adminGuard, verifyAdmin } from "@/utils/validator";
 import mongoose from "mongoose";
 
 const stripHtml = (value: string) => value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -120,7 +120,8 @@ export const DELETE = async (
     const { slug:blogID } = await params;
     try {
         await connectToDatabase();
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
 
         const deletedPost = await Post.findByIdAndDelete(blogID);
 
@@ -157,7 +158,8 @@ export const PUT = async (
 ) => {
     try {
         await connectToDatabase();
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
 
         const { slug } = await params;
 

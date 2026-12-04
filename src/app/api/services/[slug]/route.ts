@@ -1,7 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/dbConnect";
-import { verifyAdmin } from "@/utils/validator";
+import { adminGuard, verifyAdmin } from "@/utils/validator";
 import Service from "@/models/Service";
 import "@/models/Tag";
 import mongoose from "mongoose";
@@ -120,7 +120,8 @@ export const DELETE = async (
     const { slug: serviceID } = await params;
     try {
         await connectToDatabase();
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
 
         const deletedService = await Service.findByIdAndDelete(serviceID);
 
@@ -154,7 +155,8 @@ export const PUT = async (
 ) => {
     try {
         await connectToDatabase();
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
 
         const { slug } = await params;
 

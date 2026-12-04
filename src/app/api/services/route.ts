@@ -1,7 +1,7 @@
 import connectToDatabase from "@/lib/dbConnect";
 import Service from "@/models/Service";
 import "@/models/Tag";
-import { verifyAdmin } from "@/utils/validator";
+import { adminGuard, verifyAdmin } from "@/utils/validator";
 
 import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
@@ -54,7 +54,8 @@ const normalizeServiceForResponse = (service: any) => ({
 export const POST = async (req: NextRequest) => {
   try {
     await connectToDatabase();
-    await verifyAdmin(req);
+    const denied = await adminGuard(req);
+    if (denied) return denied;
 
     const { data } = (await req.json()) || {};
     if (!data) {

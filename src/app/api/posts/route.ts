@@ -1,13 +1,14 @@
 import connectToDatabase from "@/lib/dbConnect";
 import Posts from "@/models/Posts";
-import { authScopedHeaders, isAdminRequest, verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, adminGuard, verifyAdmin } from "@/utils/validator";
 import mongoose from "mongoose";
 
 import { NextRequest, NextResponse } from "next/server";
 export const POST = async (req: NextRequest) => {
     try {
         await connectToDatabase();
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
 
         const { data } = await req.json() || {};
         if (!data) {

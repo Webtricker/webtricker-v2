@@ -1,7 +1,7 @@
 
 import { DecodedToken, verifyToken } from "@/lib/auth";
 import { jwtDecode } from "jwt-decode";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 export const isTokenExpired = (token: string): boolean => {
   try {
     const decoded = jwtDecode(token);
@@ -62,4 +62,23 @@ export const verifyAdmin = async (req: NextRequest): Promise<true> => {
   return true;
 };
 
-
+/**
+ * Admin check for route handlers that answers with the right status instead of throwing:
+ * 401 when there is no valid token, 403 when the user is signed in without an admin role.
+ * Returns null when the request may continue.
+ *
+ *   const denied = await adminGuard(req);
+ *   if (denied) return denied;
+ */
+export const adminGuard = async (req: NextRequest): Promise<NextResponse | null> => {
+  try {
+    await verifyAdmin(req);
+    return null;
+  } catch (error) {
+    const forbidden = error instanceof Error && error.message.startsWith("Forbidden");
+    return NextResponse.json(
+      { success: false, error: true, message: forbidden ? "Forbidden" : "Unauthorized" },
+      { status: forbidden ? 403 : 401, headers: { "Cache-Control": "private, no-store" } }
+    );
+  }
+};

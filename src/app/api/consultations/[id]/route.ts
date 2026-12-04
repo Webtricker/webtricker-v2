@@ -4,7 +4,7 @@ import dbConnect from "@/lib/dbConnect";
 import Consultation from "@/models/Consultation";
 import { sendCancellationEmails } from "@/lib/consultation/emails";
 import { isSameOrigin, jsonError, readJsonBody } from "@/lib/security/guard";
-import { verifyAdmin } from "@/utils/validator";
+import { adminGuard, verifyAdmin } from "@/utils/validator";
 
 const STATUSES = ["confirmed", "cancelled", "completed", "no_show"] as const;
 
@@ -16,7 +16,8 @@ export async function PATCH(
   if (!isSameOrigin(req)) return jsonError("Request rejected.", 403);
 
   try {
-    await verifyAdmin(req);
+    const denied = await adminGuard(req);
+    if (denied) return denied;
   } catch {
     return jsonError("Unauthorized", 401);
   }

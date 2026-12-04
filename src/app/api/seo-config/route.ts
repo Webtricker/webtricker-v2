@@ -1,6 +1,6 @@
 import connectToDatabase from "@/lib/dbConnect";
 import SeoConfig, { defaultSeoConfig } from "@/models/SeoConfig";
-import { verifyAdmin } from "@/utils/validator";
+import { adminGuard, verifyAdmin } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 export const GET = async () => {
@@ -27,7 +27,8 @@ export const GET = async () => {
 export const PUT = async (req: NextRequest) => {
   try {
     await connectToDatabase();
-    await verifyAdmin(req);
+    const denied = await adminGuard(req);
+    if (denied) return denied;
 
     const body = await req.json();
     const { weights, thresholds, lastReviewed } = body;

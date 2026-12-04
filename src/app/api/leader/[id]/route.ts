@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/dbConnect";
-import { verifyAdmin } from "@/utils/validator";
+import { adminGuard, verifyAdmin } from "@/utils/validator";
 import Leader from "@/models/LeaderInfo";
 
 export const GET = async (
@@ -36,7 +36,8 @@ export const PUT = async (
     const _id = asyncParams.id;
 
     try {
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
         await connectToDatabase();
 
         const body = await req.json();
@@ -80,7 +81,8 @@ export const DELETE = async (
     const _id = asyncParams.id;
 
     try {
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
         await connectToDatabase();
 
         const result = await Leader.findByIdAndDelete(_id);
