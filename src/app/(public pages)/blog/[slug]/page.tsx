@@ -2,7 +2,7 @@ import DetailStudio from "@/studio/pages/DetailStudio";
 import { fmtDate as studioFmtDate } from "@/studio/ui";
 // app/blog/[slug]/page.tsx
 import React from "react";
-import NoBlogFoundMsg from "./components/NoBlogFoundMsg"; // Ensure this path is correct
+import { notFound } from "next/navigation";
 import HtmlContentParser from "@/sharedComponets/ui/editor/HtmlContentParser";
 import { formatDateToShortString } from "@/utils/date";
 import BlogPageContainer from "@/sharedComponets/ui/wrapper/BlogPageContainer";
@@ -25,19 +25,16 @@ const getBlogData = async (slug: string) => {
       }
     );
 
-    if (!res.ok) {
-      console.error(
-        `Failed to fetch blog data for slug: ${slug}, Status: ${res.status}`
-      );
-      return null;
-    }
+    // Only a real 404 from the API means "no such post"; other failures must not become a cached 404.
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`Blog API returned ${res.status} for ${slug}`);
 
     const data = await res.json();
     return data;
   } catch (error) {
     console.error("Error fetching blog data:", error);
+    throw error;
   }
-  return null;
 };
 
 const getAllBlogSlugs = async () => {
@@ -126,9 +123,7 @@ export default async function SingleBlogPage({
   const { slug } = await params;
 
   const data = await getBlogData(slug);
-  if (!data?.post) {
-    return <NoBlogFoundMsg msg="No blog post found" />;
-  }
+  if (!data?.post) notFound();
 
   const nextPost = data.nextPost;
   const prevPost = data.prevPost;

@@ -4,7 +4,7 @@ import { BRAND, SITE } from "@/studio/brand";
 import { fmtDate as studioFmtDate } from "@/studio/ui";
 import React from "react";
 import { IService } from "@/types/post";
-import NoBlogFoundMsg from "../../blog/[slug]/components/NoBlogFoundMsg";
+import { notFound } from "next/navigation";
 
 // const REVALIDATE_SECONDS = 60 * 60;
 // TEMP: revalidate=0 for active dev — RESET before launch (was: 10 * 60)
@@ -20,17 +20,14 @@ const getServiceData = async (slug: string) => {
         next: { revalidate: REVALIDATE_SECONDS }, // ISG Revalidation for this specific service
       }
     );
-    if (!res.ok) {
-      console.error(
-        `Failed to fetch service data for slug: ${slug}, Status: ${res.status}`
-      );
-      return null;
-    }
+    // Only a real 404 from the API means "no such service"; other failures must not become a cached 404.
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`Service API returned ${res.status} for ${slug}`);
     const data = await res.json();
     return data;
   } catch (error) {
     console.error("Error fetching service data:", error);
-    return null;
+    throw error;
   }
 };
 
@@ -138,10 +135,7 @@ export default async function SingleServicePage({
 
   const data = await getServiceData(slug);
 
-  if (!data?.service) {
-    // This will render a 404 page in production if not found or an error occurred
-    return <NoBlogFoundMsg key="SERVICE_NOT_FOUND" msg="No service found" />;
-  }
+  if (!data?.service) notFound();
 
   const nextService = data.nextService;
   const prevService = data.prevService;
