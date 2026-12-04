@@ -630,3 +630,7 @@ select.bkctl option:checked, select.bkctl option:hover{ background: #2a3350; col
 
 /* Home hero: a short message for the visitor's day, above the office clocks */
 .stu .clock__msg{ margin: 0 0 10px; min-height: 2.6em; font: italic 400 16px/1.3 var(--f-newsreader), Georgia, serif; color: #8fd3ff; letter-spacing: 0; }
+
+/* Home hero clocks: neon blue date, fluorescent crimson time. */
+.stu .clock__date{ color: #1fd1ff; text-shadow: 0 0 6px rgba(31,209,255,.55), 0 0 14px rgba(31,209,255,.25); }
+.stu .clock__time{ color: #ff1f4b; font-weight: 600; text-shadow: 0 0 6px rgba(255,31,75,.6), 0 0 16px rgba(255,31,75,.3); }

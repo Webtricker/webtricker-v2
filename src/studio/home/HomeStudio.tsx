@@ -151,7 +151,11 @@ export default async function HomeStudio() {
                 <span key={o.label}>
                   <b>{o.locality}{o.region && i === 0 ? `, ${o.region}` : ""}</b>
                   <br />
-                  <span data-tz={o.openingHours?.[0]?.timezone || (i === 0 ? "America/New_York" : "Asia/Dhaka")}>--:--</span>
+                  <span data-tz={o.openingHours?.[0]?.timezone || (i === 0 ? "America/New_York" : "Asia/Dhaka")}>
+                    <span className="clock__date" data-clock-date />
+                    {" · "}
+                    <span className="clock__time" data-clock-time>--:--</span>
+                  </span>
                   {i === 0 ? <br /> : null}
                 </span>
               ))}
