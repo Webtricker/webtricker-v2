@@ -1,16 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import ChatSession from '@/models/ChatSession';
-import { adminGuard, verifyAdmin } from '@/utils/validator';
+import { adminGuard } from '@/utils/validator';
 
 export async function GET(req: NextRequest) {
-  // Transcripts contain visitor names and emails: staff only.
-  try {
-    const denied = await adminGuard(req);
-    if (denied) return denied;
-  } catch {
-    return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
-  }
+  // Admin login is checked first, before the body is read or the database is touched.
+  const denied = await adminGuard(req);
+  if (denied) return denied;
 
   await dbConnect();
 

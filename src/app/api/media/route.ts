@@ -1,18 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { adminGuard, verifyAdmin } from '@/utils/validator';
+import { adminGuard } from '@/utils/validator';
 import dbConnect from '@/lib/dbConnect';
 import cloudinary from '@/lib/cloudinary';
 import Media, { IMedia } from '@/models/Media';
 
 export async function DELETE(req: NextRequest) {
+  // Admin login is checked first, before the body is read or the database is touched.
+  const denied = await adminGuard(req);
+  if (denied) return denied;
+
   try {
     await dbConnect();
-    const denied = await adminGuard(req);
-    if (denied) return denied;
   } catch (error) {
+    console.error('Media: database connection failed', error);
     return NextResponse.json(
-      { success: false, message: (error as Error).message },
-      { status: 401 }
+      { success: false, message: 'Internal Server Error' },
+      { status: 500 }
     );
   }
 
@@ -56,7 +59,7 @@ export async function DELETE(req: NextRequest) {
   } catch (error) {
     console.error('Delete failed:', error);
     return NextResponse.json(
-      { success: false, message: `Delete failed: ${(error as Error).message}` },
+      { success: false, message: 'Delete failed' },
       { status: 500 }
     );
   }
@@ -64,14 +67,17 @@ export async function DELETE(req: NextRequest) {
 
 
 export async function GET(req: NextRequest) {
+  // Admin login is checked first, before the body is read or the database is touched.
+  const denied = await adminGuard(req);
+  if (denied) return denied;
+
   try {
     await dbConnect();
-    const denied = await adminGuard(req);
-    if (denied) return denied;
   } catch (error) {
+    console.error('Media: database connection failed', error);
     return NextResponse.json(
-      { success: false, message: (error as Error).message },
-      { status: 401 }
+      { success: false, message: 'Internal Server Error' },
+      { status: 500 }
     );
   }
 
@@ -95,7 +101,7 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     console.error('Media query failed:', error);
     return NextResponse.json(
-      { success: false, message: `Media query failed: ${(error as Error).message}` },
+      { success: false, message: 'Media query failed' },
       { status: 500 }
     );
   }
@@ -103,14 +109,17 @@ export async function GET(req: NextRequest) {
 
 
 export async function POST(req: NextRequest) {
+  // Admin login is checked first, before the body is read or the database is touched.
+  const denied = await adminGuard(req);
+  if (denied) return denied;
+
   try {
     await dbConnect();
-    const denied = await adminGuard(req);
-    if (denied) return denied;
   } catch (error) {
+    console.error('Media: database connection failed', error);
     return NextResponse.json(
-      { success: false, message: (error as Error).message },
-      { status: 401 }
+      { success: false, message: 'Internal Server Error' },
+      { status: 500 }
     );
   }
 
@@ -143,7 +152,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error('Media creation failed:', error);
     return NextResponse.json(
-      { success: false, message: `Media creation failed: ${(error as Error).message}` },
+      { success: false, message: 'Media creation failed' },
       { status: 500 }
     );
   }

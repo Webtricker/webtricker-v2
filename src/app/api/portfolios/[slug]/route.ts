@@ -1,7 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/dbConnect";
-import { adminGuard, verifyAdmin } from "@/utils/validator";
+import { adminGuard } from "@/utils/validator";
 import Portfolio from "@/models/Portfolio";
 import "@/models/Technology";
 import "@/models/Tag";
@@ -115,11 +115,13 @@ export const DELETE = async (
     req: NextRequest,
     { params }: { params: Promise<{ slug: string }> }
 ) => {
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     const { slug: blogID } = await params;
     try {
         await connectToDatabase();
-        const denied = await adminGuard(req);
-        if (denied) return denied;
 
         const deletedPortfolio = await Portfolio.findByIdAndDelete(blogID);
 
@@ -151,10 +153,12 @@ export const PUT = async (
     req: NextRequest,
     { params }: { params: Promise<{ slug: string }> }
 ) => {
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     try {
         await connectToDatabase();
-        const denied = await adminGuard(req);
-        if (denied) return denied;
 
         const { slug } = await params;
 
@@ -198,7 +202,7 @@ export const PUT = async (
     } catch (error: any) {
         console.error("Error updating portfolio:", error);
         return NextResponse.json(
-            { success: false, message: "Internal Server Error", details: error.message },
+            { success: false, message: "Internal Server Error" },
             { status: 500 }
         );
     }

@@ -1,19 +1,16 @@
 import dbConnect from "@/lib/dbConnect";
 import Technology from "@/models/Technology";
-import { adminGuard, verifyAdmin } from "@/utils/validator";
+import { adminGuard } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 export const DELETE = async (
     req: NextRequest,
     { params }: { params: Promise<{ technologyId: string }> }
 ) => {
-    // Only signed-in admins may delete (the proxy does not cover /api routes).
-    try {
-        const denied = await adminGuard(req);
-        if (denied) return denied;
-    } catch {
-        return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
-    }
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     const asyncParams = await params;
     const id = asyncParams.technologyId;
     try {
@@ -36,11 +33,13 @@ export const PUT = async (
     req: NextRequest,
     { params }: { params: Promise<{ technologyId: string }> }
 ) => {
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     const { technologyId: id } = await params;
     try {
         await dbConnect();
-        const denied = await adminGuard(req);
-        if (denied) return denied;
         const { name } = await req.json();
         if (!name || typeof name !== 'string') {
             return NextResponse.json({ success: false, message: 'Name is required' }, { status: 400 });

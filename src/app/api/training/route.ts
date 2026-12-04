@@ -1,6 +1,6 @@
 import dbConnect from "@/lib/dbConnect";
 import Training from "@/models/Training";
-import { authScopedHeaders, isAdminRequest, adminGuard, verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, adminGuard } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 export const GET = async (req: NextRequest) => {
@@ -39,10 +39,12 @@ export const GET = async (req: NextRequest) => {
 };
 
 export const POST = async (req: NextRequest) => {
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     try {
         await dbConnect();
-        const denied = await adminGuard(req);
-        if (denied) return denied;
 
         const body = await req.json();
         if (!body || !body.slug || !body.title) {

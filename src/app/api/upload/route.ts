@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import cloudinary from '@/lib/cloudinary';
-import { adminGuard, verifyAdmin } from '@/utils/validator';
+import { adminGuard } from '@/utils/validator';
 import dbConnect from '@/lib/dbConnect';
 import Media from '@/models/Media';
 import { IMedia } from '@/models/Media';
@@ -58,9 +58,11 @@ async function uploadFileToCloudinary(file: File, name?: string): Promise<IMedia
 }
 
 export async function POST(req: NextRequest) {
-    // Check the admin login before looking at the request.
+    // Admin login is checked first, before the body is read or the database is touched.
     const denied = await adminGuard(req);
     if (denied) return denied;
+
+    // Check the admin login before looking at the request.
 
     const contentType = req.headers.get('content-type') || '';
     if (!contentType.includes('multipart/form-data')) {

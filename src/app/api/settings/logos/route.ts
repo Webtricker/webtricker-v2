@@ -1,6 +1,6 @@
 import dbConnect from '@/lib/dbConnect';
 import SiteLogos from '@/models/Logos';
-import { adminGuard, verifyAdmin } from '@/utils/validator';
+import { adminGuard } from '@/utils/validator';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const GET = async () => {
@@ -25,17 +25,13 @@ export const GET = async () => {
 
 
 export const PUT = async (req: NextRequest) => {
+  // Admin login is checked first, before the body is read or the database is touched.
+  const denied = await adminGuard(req);
+  if (denied) return denied;
+
   try {
 
     await dbConnect();
-
-    // Authenticate admin user
-    try {
-      const denied = await adminGuard(req);
-      if (denied) return denied;
-    } catch (error) {
-      return NextResponse.json({ success: false, message: (error as Error).message }, { status: 401 });
-    }
 
 
     const body = await req.json();

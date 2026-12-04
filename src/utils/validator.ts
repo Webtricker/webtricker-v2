@@ -77,7 +77,7 @@ export const adminGuard = async (req: NextRequest): Promise<NextResponse | null>
   } catch (error) {
     const forbidden = error instanceof Error && error.message.startsWith("Forbidden");
     return NextResponse.json(
-      { success: false, error: true, message: forbidden ? "Forbidden" : "Unauthorized" },
+      { success: false, error: forbidden ? "Forbidden" : "Unauthorized", message: forbidden ? "Forbidden" : "Unauthorized" },
       { status: forbidden ? 403 : 401, headers: { "Cache-Control": "private, no-store" } }
     );
   }

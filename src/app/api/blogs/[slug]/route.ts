@@ -4,7 +4,7 @@ import connectToDatabase from "@/lib/dbConnect";
 import Post from "@/models/Posts";
 import "@/models/Category";
 import "@/models/Tag";
-import { authScopedHeaders, isAdminRequest, adminGuard, verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, adminGuard } from "@/utils/validator";
 import mongoose from "mongoose";
 
 const stripHtml = (value: string) => value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -117,11 +117,13 @@ export const DELETE = async (
     req: NextRequest,
     { params }: { params: Promise<{ slug: string }> }
 ) => {
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     const { slug:blogID } = await params;
     try {
         await connectToDatabase();
-        const denied = await adminGuard(req);
-        if (denied) return denied;
 
         const deletedPost = await Post.findByIdAndDelete(blogID);
 
@@ -156,10 +158,12 @@ export const PUT = async (
     req: NextRequest,
     { params }: { params: Promise<{ slug: string }> }
 ) => {
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     try {
         await connectToDatabase();
-        const denied = await adminGuard(req);
-        if (denied) return denied;
 
         const { slug } = await params;
 
@@ -205,7 +209,7 @@ export const PUT = async (
     } catch (error: any) {
         console.error("Error updating post:", error);
         return NextResponse.json(
-            { success: false, message: "Internal Server Error", details: error.message },
+            { success: false, message: "Internal Server Error" },
             { status: 500 }
         );
     }

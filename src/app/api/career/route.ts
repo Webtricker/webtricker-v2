@@ -1,6 +1,6 @@
 import dbConnect from "@/lib/dbConnect";
 import Career from "@/models/Career";
-import { authScopedHeaders, isAdminRequest, adminGuard, verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, adminGuard } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 const cleanList = (value: unknown) =>
@@ -68,10 +68,12 @@ export const GET = async (req: NextRequest) => {
 };
 
 export const POST = async (req: NextRequest) => {
+  // Admin login is checked first, before the body is read or the database is touched.
+  const denied = await adminGuard(req);
+  if (denied) return denied;
+
   try {
     await dbConnect();
-    const denied = await adminGuard(req);
-    if (denied) return denied;
 
     const body = await req.json();
     if (!body?.slug || !body?.title) {
@@ -98,7 +100,8 @@ export const POST = async (req: NextRequest) => {
     }
     if (error.name === "ValidationError") {
       return NextResponse.json(
-        { success: false, message: error.message },
+        // Name the fields only; the full Mongoose message is logged server-side.
+        { success: false, message: "Validation failed", fields: Object.keys(error.errors || {}) },
         { status: 400 }
       );
     }

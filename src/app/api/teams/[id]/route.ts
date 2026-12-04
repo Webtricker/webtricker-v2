@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/dbConnect";
 import Team from "@/models/TeamInfo";
-import { adminGuard, verifyAdmin } from "@/utils/validator";
+import { adminGuard } from "@/utils/validator";
 
 export const GET = async (
     _: NextRequest,
@@ -32,12 +32,14 @@ export const PUT = async (
     req: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) => {
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     const asyncParams = await params;
     const _id = asyncParams.id;
 
     try {
-        const denied = await adminGuard(req);
-        if (denied) return denied;
         await connectToDatabase();
 
         const body = await req.json();
@@ -77,12 +79,14 @@ export const DELETE = async (
     req: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) => {
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     const asyncParams = await params;
     const _id = asyncParams.id;
 
     try {
-        const denied = await adminGuard(req);
-        if (denied) return denied;
         await connectToDatabase();
 
         const result = await Team.findByIdAndDelete(_id);
