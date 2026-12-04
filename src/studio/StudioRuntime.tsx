@@ -271,7 +271,14 @@ export default function StudioRuntime() {
           const tz = n.dataset.tz;
           const day = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(now);
           const time = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now);
-          n.textContent = `${day.replace(",", "")} · ${time}`;
+          const d = n.querySelector<HTMLElement>("[data-clock-date]");
+          const t = n.querySelector<HTMLElement>("[data-clock-time]");
+          if (d && t) {
+            d.textContent = day.replace(",", "");
+            t.textContent = time;
+          } else {
+            n.textContent = `${day.replace(",", "")} · ${time}`;
+          }
         } catch {}
       });
       const msg = DAY_MESSAGES[now.getDay()];
