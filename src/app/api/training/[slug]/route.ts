@@ -1,6 +1,6 @@
 import dbConnect from "@/lib/dbConnect";
 import Training from "@/models/Training";
-import { authScopedHeaders, isAdminRequest, adminGuard, verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, adminGuard } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -23,11 +23,13 @@ export const GET = async (req: NextRequest, { params }: Params) => {
 };
 
 export const PUT = async (req: NextRequest, { params }: Params) => {
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     const { slug } = await params;
     try {
         await dbConnect();
-        const denied = await adminGuard(req);
-        if (denied) return denied;
 
         const body = await req.json();
         if (!body || Object.keys(body).length === 0) {
@@ -55,11 +57,13 @@ export const PUT = async (req: NextRequest, { params }: Params) => {
 };
 
 export const DELETE = async (req: NextRequest, { params }: Params) => {
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     const { slug } = await params;
     try {
         await dbConnect();
-        const denied = await adminGuard(req);
-        if (denied) return denied;
 
         const deleted = await Training.findOneAndDelete({ slug });
         if (!deleted) {

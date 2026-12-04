@@ -2,7 +2,7 @@ import connectToDatabase from "@/lib/dbConnect";
 import Portfolio from "@/models/Portfolio";
 import "@/models/Technology";
 import "@/models/Tag";
-import { adminGuard, verifyAdmin } from "@/utils/validator";
+import { adminGuard } from "@/utils/validator";
 import mongoose from "mongoose";
 
 import { NextRequest, NextResponse } from "next/server";
@@ -74,10 +74,12 @@ const normalizePortfolioForResponse = (portfolio: any) => ({
 });
 
 export const POST = async (req: NextRequest) => {
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     try {
         await connectToDatabase();
-        const denied = await adminGuard(req);
-        if (denied) return denied;
 
         const { data } = await req.json() || {};
         if (!data) {

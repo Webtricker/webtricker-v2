@@ -4,7 +4,7 @@ import dbConnect from "@/lib/dbConnect";
 import Consultation from "@/models/Consultation";
 import { sendCancellationEmails } from "@/lib/consultation/emails";
 import { isSameOrigin, jsonError, readJsonBody } from "@/lib/security/guard";
-import { adminGuard, verifyAdmin } from "@/utils/validator";
+import { adminGuard } from "@/utils/validator";
 
 const STATUSES = ["confirmed", "cancelled", "completed", "no_show"] as const;
 
@@ -13,14 +13,11 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!isSameOrigin(req)) return jsonError("Request rejected.", 403);
+  // Admin login is checked first, before the body is read or the database is touched.
+  const denied = await adminGuard(req);
+  if (denied) return denied;
 
-  try {
-    const denied = await adminGuard(req);
-    if (denied) return denied;
-  } catch {
-    return jsonError("Unauthorized", 401);
-  }
+  if (!isSameOrigin(req)) return jsonError("Request rejected.", 403);
 
   const { id } = await params;
   if (!mongoose.Types.ObjectId.isValid(id)) return jsonError("Invalid id", 400);

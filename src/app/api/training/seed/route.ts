@@ -1,6 +1,6 @@
 import dbConnect from "@/lib/dbConnect";
 import Training from "@/models/Training";
-import { adminGuard, verifyAdmin } from "@/utils/validator";
+import { adminGuard } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 const seedCourses = [
@@ -749,10 +749,12 @@ const seedCourses = [
 ];
 
 export const POST = async (req: NextRequest) => {
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     try {
         await dbConnect();
-        const denied = await adminGuard(req);
-        if (denied) return denied;
 
         const existing = await Training.countDocuments();
         if (existing > 0) {

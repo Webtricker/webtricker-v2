@@ -8,7 +8,7 @@ import { sendBookingEmails } from "@/lib/consultation/emails";
 import { guardPublicForm, jsonError, readJsonBody } from "@/lib/security/guard";
 import { getClientIp, hashKey, rateLimit } from "@/lib/security/rateLimit";
 import { cleanEmail, cleanLine, cleanPhone, cleanText } from "@/lib/security/sanitize";
-import { adminGuard, verifyAdmin } from "@/utils/validator";
+import { adminGuard } from "@/utils/validator";
 
 const pick = (value: unknown, options: readonly string[]): string | null => {
   const v = cleanLine(value, 100);
@@ -17,12 +17,9 @@ const pick = (value: unknown, options: readonly string[]): string | null => {
 
 // Staff only: list bookings, newest start time first.
 export async function GET(req: NextRequest) {
-  try {
-    const denied = await adminGuard(req);
-    if (denied) return denied;
-  } catch {
-    return jsonError("Unauthorized", 401);
-  }
+  // Admin login is checked first, before the body is read or the database is touched.
+  const denied = await adminGuard(req);
+  if (denied) return denied;
 
   await dbConnect();
   const bookings = await Consultation.find({})

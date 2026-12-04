@@ -1,13 +1,15 @@
 import connectToDatabase from "@/lib/dbConnect";
 import Leader from "@/models/LeaderInfo";
-import { adminGuard, verifyAdmin } from "@/utils/validator";
+import { adminGuard } from "@/utils/validator";
 
 import { NextRequest, NextResponse } from "next/server";
 export const POST = async (req: NextRequest) => {
+    // Admin login is checked first, before the body is read or the database is touched.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
+
     try {
         await connectToDatabase();
-        const denied = await adminGuard(req);
-        if (denied) return denied;
 
         const data = await req.json() || {};
         if (!data) {
