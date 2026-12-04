@@ -1,6 +1,6 @@
 import connectToDatabase from "@/lib/dbConnect";
 import Posts from "@/models/Posts";
-import { verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, verifyAdmin } from "@/utils/validator";
 import mongoose from "mongoose";
 
 import { NextRequest, NextResponse } from "next/server";
@@ -51,7 +51,9 @@ export const GET = async (req: NextRequest) => {
         const limit = parseInt(searchParams.get("limit") || "20", 10);
         const skip = (page - 1) * limit;
 
-        const query: any = { postType };
+        const admin = await isAdminRequest(req);
+        // Drafts are only listed for a signed-in admin.
+        const query: any = admin ? { postType } : { postType, published: true };
 
         if (categoryId && mongoose.Types.ObjectId.isValid(categoryId)) {
              query['category'] = new mongoose.Types.ObjectId(categoryId);
@@ -77,7 +79,7 @@ export const GET = async (req: NextRequest) => {
                     limit
                 },
             },
-            { status: 200 }
+            { status: 200, headers: authScopedHeaders(admin) }
         );
     } catch (error) {
         console.error('Error fetching posts from database.', error);

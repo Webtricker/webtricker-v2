@@ -4,7 +4,7 @@ import connectToDatabase from "@/lib/dbConnect";
 import Post from "@/models/Posts";
 import "@/models/Category";
 import "@/models/Tag";
-import { verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, verifyAdmin } from "@/utils/validator";
 import mongoose from "mongoose";
 
 const stripHtml = (value: string) => value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -45,7 +45,11 @@ export const GET = async (
     try {
         await connectToDatabase();
 
-        const res = await Post.findOne({ slug })
+        // A draft is visible only to a signed-in admin; for everyone else it does not exist.
+        const admin = await isAdminRequest(req);
+        const visible = admin ? {} : { published: true };
+
+        const res = await Post.findOne({ slug, ...visible })
             .populate('category')
             .populate('tags');
 
@@ -58,6 +62,7 @@ export const GET = async (
 
         // Attempt to find older post
         let prevPost = await Post.findOne({
+            ...visible,
             category: res.category._id,
             createdAt: { $lt: res.createdAt },
         })
@@ -66,6 +71,7 @@ export const GET = async (
         // Wrap around to latest if no older post
         if (!prevPost) {
             prevPost = await Post.findOne({
+                ...visible,
                 category: res.category._id,
                 slug: { $ne: slug }, // exclude current
             }).sort({ createdAt: -1 });
@@ -73,6 +79,7 @@ export const GET = async (
 
         // Attempt to find newer post
         let nextPost = await Post.findOne({
+            ...visible,
             category: res.category._id,
             createdAt: { $gt: res.createdAt },
         })
@@ -81,6 +88,7 @@ export const GET = async (
         // Wrap around to oldest if no newer post
         if (!nextPost) {
             nextPost = await Post.findOne({
+                ...visible,
                 category: res.category._id,
                 slug: { $ne: slug },
             }).sort({ createdAt: 1 });
@@ -94,7 +102,7 @@ export const GET = async (
                 prevPost: prevPost || null,
                 nextPost: nextPost || null
             },
-            { status: 200 }
+            { status: 200, headers: authScopedHeaders(admin) }
         );
     } catch (error) {
         console.error('Error during post deletion:', error);

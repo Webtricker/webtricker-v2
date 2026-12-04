@@ -7,7 +7,8 @@ export const GET = async () => {
     try {
         await connectToDatabase();
 
-        const blogs = await Posts.find({postType:'blog'}).select('slug updatedAt -_id')
+        // Published posts only: this list feeds generateStaticParams, the sitemap and llms.txt.
+        const blogs = await Posts.find({ postType: 'blog', published: true }).select('slug updatedAt -_id')
 
         return NextResponse.json(
             {

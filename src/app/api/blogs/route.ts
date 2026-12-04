@@ -2,7 +2,7 @@ import connectToDatabase from "@/lib/dbConnect";
 import Post from "@/models/Posts";
 import "@/models/Category";
 import Tag from "@/models/Tag";
-import { verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, verifyAdmin } from "@/utils/validator";
 import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -77,7 +77,9 @@ export const GET = async (req: NextRequest) => {
     const search = searchParams.get("search")?.trim();
     const category = searchParams.get("category")?.trim();
     const tag = searchParams.get("tag")?.trim();
-    const status = searchParams.get("status")?.trim();
+    // Drafts are only listed for a signed-in admin; everyone else sees published posts.
+    const admin = await isAdminRequest(req);
+    const status = admin ? searchParams.get("status")?.trim() : "published";
 
     const andConditions: Record<string, any>[] = [];
 
@@ -126,7 +128,7 @@ export const GET = async (req: NextRequest) => {
           totalPages: Math.max(1, Math.ceil(count / limit)),
         },
       },
-      { status: 200 }
+      { status: 200, headers: authScopedHeaders(admin) }
     );
   } catch (error) {
     console.error("Error fetching blog posts:", error);

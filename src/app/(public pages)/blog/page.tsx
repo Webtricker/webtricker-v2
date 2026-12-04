@@ -1,7 +1,6 @@
 import BlogStudio from "@/studio/pages/BlogStudio";
 import Container from "@/sharedComponets/ui/wrapper/Container";
 import React from "react";
-import BlogCardsContainer from "./components/BlogCardsContainer";
 import { Metadata } from "next";
 import { getBlogsPageData } from "@/utils/pageData";
 import { IBlogPage } from "@/types/pageTypes";

@@ -42,6 +42,26 @@ const nextConfig: NextConfig = {
   experimental: { inlineCss: true },
   /* config options here */
   poweredByHeader: false,
+  // Old service URLs (seen in server logs) -> the page with the same intent. One 301 hop each.
+  // Unmatched old slugs (ecommerce-development, ai-integration) are left to 404 on purpose.
+  async redirects() {
+    const map: [string, string][] = [
+      ["seo-development-services", "seo-development"],
+      ["api-development-services", "api-development"],
+      ["digital-marketing-services", "digital-marketing"],
+      ["web-development-services", "web-development"],
+      ["wordpress-development-services", "wordpress-development"],
+      ["web-app-dev-services", "web-app-development"],
+      ["cms-development-services", "other-cms-development"],
+      ["content-marketing", "digital-marketing"],
+      ["it-training-internship-programs", "training"],
+    ];
+    return map.map(([from, to]) => ({
+      source: `/services/${from}`,
+      destination: `/services/${to}`,
+      statusCode: 301 as const,
+    }));
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
@@ -57,7 +77,8 @@ const nextConfig: NextConfig = {
       {
         // Responses from the API (sessions, bookings, auth) must never be cached by shared proxies.
         source: "/api/:path*",
-        headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }],
+        // private: some API answers depend on the admin cookie (drafts), so no shared cache may keep any of them.
+        headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
       },
     ];
   },

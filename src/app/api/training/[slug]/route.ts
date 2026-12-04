@@ -1,19 +1,21 @@
 import dbConnect from "@/lib/dbConnect";
 import Training from "@/models/Training";
-import { verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, verifyAdmin } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export const GET = async (_: NextRequest, { params }: Params) => {
+export const GET = async (req: NextRequest, { params }: Params) => {
     const { slug } = await params;
     try {
         await dbConnect();
-        const course = await Training.findOne({ slug }).lean();
+        // An unpublished course is only visible to a signed-in admin.
+        const admin = await isAdminRequest(req);
+        const course = await Training.findOne(admin ? { slug } : { slug, published: true }).lean();
         if (!course) {
             return NextResponse.json({ success: false, message: "Course not found" }, { status: 404 });
         }
-        return NextResponse.json({ success: true, course }, { status: 200 });
+        return NextResponse.json({ success: true, course }, { status: 200, headers: authScopedHeaders(admin) });
     } catch (error) {
         console.error("Error fetching training course:", error);
         return NextResponse.json({ success: false, message: "Internal Server Error" }, { status: 500 });

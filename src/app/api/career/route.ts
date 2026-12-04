@@ -1,6 +1,6 @@
 import dbConnect from "@/lib/dbConnect";
 import Career from "@/models/Career";
-import { verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, verifyAdmin } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 const cleanList = (value: unknown) =>
@@ -39,8 +39,10 @@ export const GET = async (req: NextRequest) => {
     const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit") || 100)));
     const skip = (page - 1) * limit;
 
+    // Unpublished listings are only returned to a signed-in admin.
+    const admin = await isAdminRequest(req);
     const query: Record<string, any> = {};
-    if (published === "true") query.published = true;
+    if (published === "true" || !admin) query.published = true;
     if (featured === "true") query.featured = true;
 
     const [careers, total] = await Promise.all([
@@ -54,7 +56,7 @@ export const GET = async (req: NextRequest) => {
 
     return NextResponse.json(
       { success: true, careers, pagination: { total, page, limit } },
-      { status: 200 }
+      { status: 200, headers: authScopedHeaders(admin) }
     );
   } catch (error) {
     console.error("Error fetching career listings:", error);

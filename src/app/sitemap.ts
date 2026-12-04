@@ -28,15 +28,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
 
     // ==== Dynamic: Training courses (published slugs only) ====
+    // No lastmod: updatedAt is a seed or batch timestamp, not a real content-modified date.
     const trainingRes = await fetch(
       `${baseUrl}/api/training?published=true&limit=100`,
       { cache: "no-store" }
     );
     const trainingData = trainingRes.ok ? await trainingRes.json() : { courses: [] };
     const trainingPages: MetadataRoute.Sitemap = (trainingData.courses || []).map(
-      (course: { slug: string; updatedAt?: string }) => ({
+      (course: { slug: string }) => ({
         url: `${baseUrl}/training/${encodeURIComponent(course.slug)}`,
-        ...(course.updatedAt && { lastModified: new Date(course.updatedAt) }),
         changeFrequency: "monthly" as const,
         priority: 0.6,
       })
@@ -55,10 +55,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // ==== Dynamic: Portfolios ====
     const portfolioData = (await getPortfoliosData(999)) || [];
+    // No lastmod: updatedAt is a seed or batch timestamp, not a real content-modified date.
     const portfolioPages: MetadataRoute.Sitemap = portfolioData.map(
-      (portfolio: { slug: string; updatedAt?: string }) => ({
+      (portfolio: { slug: string }) => ({
         url: `${baseUrl}/portfolio/${encodeURIComponent(portfolio.slug)}`,
-        ...(portfolio.updatedAt && { lastModified: new Date(portfolio.updatedAt) }),
         changeFrequency: "monthly" as const,
         priority: 0.7,
       })
@@ -80,10 +80,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       cache: "no-store",
     });
     const careerData = careerRes.ok ? await careerRes.json() : { careers: [] };
+    // No lastmod: updatedAt is a seed or batch timestamp, not a real content-modified date.
     const careerPages: MetadataRoute.Sitemap = (careerData.careers || []).map(
-      (career: { slug: string; updatedAt?: string }) => ({
+      (career: { slug: string }) => ({
         url: `${baseUrl}/career/${encodeURIComponent(career.slug)}`,
-        ...(career.updatedAt && { lastModified: new Date(career.updatedAt) }),
         changeFrequency: "monthly" as const,
         priority: 0.7,
       })
