@@ -1,6 +1,6 @@
 import dbConnect from "@/lib/dbConnect";
 import Career from "@/models/Career";
-import { verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, verifyAdmin } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -30,18 +30,20 @@ const normalizeCareerPayload = (body: Record<string, any>) => ({
   published: Boolean(body.published),
 });
 
-export const GET = async (_: NextRequest, { params }: Params) => {
+export const GET = async (req: NextRequest, { params }: Params) => {
   const { slug } = await params;
   try {
     await dbConnect();
-    const career = await Career.findOne({ slug }).lean();
+    // An unpublished listing is only visible to a signed-in admin.
+    const admin = await isAdminRequest(req);
+    const career = await Career.findOne(admin ? { slug } : { slug, published: true }).lean();
     if (!career) {
       return NextResponse.json(
         { success: false, message: "Career listing not found" },
         { status: 404 }
       );
     }
-    return NextResponse.json({ success: true, career }, { status: 200 });
+    return NextResponse.json({ success: true, career }, { status: 200, headers: authScopedHeaders(admin) });
   } catch (error) {
     console.error("Error fetching career listing:", error);
     return NextResponse.json(

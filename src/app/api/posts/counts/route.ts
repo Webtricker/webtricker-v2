@@ -1,5 +1,6 @@
 import connectToDatabase from "@/lib/dbConnect";
 import Posts from "@/models/Posts";
+import { authScopedHeaders, isAdminRequest } from "@/utils/validator";
 import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -11,7 +12,9 @@ export const GET = async (req: NextRequest) => {
         const postType = searchParams.get("postType") || "blog";
         const categoryId = searchParams.get("categoryId") || null;
 
-        const query: any = { postType };
+        const admin = await isAdminRequest(req);
+        // Drafts are only counted for a signed-in admin.
+        const query: any = admin ? { postType } : { postType, published: true };
         
         if (categoryId && mongoose.Types.ObjectId.isValid(categoryId)) {
             query['category'] = new mongoose.Types.ObjectId(categoryId);
@@ -31,7 +34,7 @@ export const GET = async (req: NextRequest) => {
                 success: true,
                 counts,
             },
-            { status: 200 }
+            { status: 200, headers: authScopedHeaders(admin) }
         );
     } catch (error) {
         console.error('Error counting posts from database.', error);

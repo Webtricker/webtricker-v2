@@ -123,7 +123,8 @@ export default async function SingleBlogPage({
   const { slug } = await params;
 
   const data = await getBlogData(slug);
-  if (!data?.post) notFound();
+  // Drafts never render on the public site (the API also hides them from anonymous requests).
+  if (!data?.post || data.post.published !== true) notFound();
 
   const nextPost = data.nextPost;
   const prevPost = data.prevPost;

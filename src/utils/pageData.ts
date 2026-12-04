@@ -136,7 +136,10 @@ export const getServicesData = async (limit: number = 99) => {
       return [];
     }
     const result = await res.json();
-    return result?.services || [];
+    // Never hand out a service without a slug: it would render a link to /services/null or /services/undefined.
+    return (result?.services || []).filter(
+      (s: { slug?: unknown }) => typeof s?.slug === "string" && s.slug.trim() !== ""
+    );
   } catch (error) {
     console.error("Error fetching services:", error);
     return [];

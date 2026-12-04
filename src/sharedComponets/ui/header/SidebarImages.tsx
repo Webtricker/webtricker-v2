@@ -18,7 +18,8 @@ export default function SidebarImages() {
       try {
         const response = await getServices(4).unwrap();
         if (response.success) {
-          setServices(response.services);
+          // Skip any service without a slug so no /services/null link renders.
+          setServices((response.services || []).filter((s: IService) => typeof s?.slug === "string" && s.slug.trim() !== ""));
         }
       } catch (error: any) {
         console.log(error?.data?.message || "");

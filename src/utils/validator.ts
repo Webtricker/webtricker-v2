@@ -26,6 +26,22 @@ export const getJwtExpiration = (token: string): number => {
 };
 
 
+/** True when the request carries a valid admin, superAdmin or editor token. Never throws. */
+export const isAdminRequest = async (req: NextRequest): Promise<boolean> => {
+  try {
+    return await verifyAdmin(req);
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Headers for a response whose content depends on who is asking.
+ * Admin responses (which may include drafts) must never be stored by a shared cache.
+ */
+export const authScopedHeaders = (admin: boolean): Record<string, string> =>
+  admin ? { "Cache-Control": "private, no-store", Vary: "Cookie" } : { Vary: "Cookie" };
+
 export const verifyAdmin = async (req: NextRequest): Promise<true> => {
   const token = req.cookies.get('accessToken')?.value;
   

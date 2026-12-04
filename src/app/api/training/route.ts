@@ -1,6 +1,6 @@
 import dbConnect from "@/lib/dbConnect";
 import Training from "@/models/Training";
-import { verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, verifyAdmin } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 export const GET = async (req: NextRequest) => {
@@ -13,8 +13,10 @@ export const GET = async (req: NextRequest) => {
         const limit = parseInt(searchParams.get("limit") || "100", 10);
         const skip = (page - 1) * limit;
 
+        // Unpublished courses are only returned to a signed-in admin.
+        const admin = await isAdminRequest(req);
         const query: any = {};
-        if (published === "true") query.published = true;
+        if (published === "true" || !admin) query.published = true;
 
         const [courses, total] = await Promise.all([
             Training.find(query)
@@ -28,7 +30,7 @@ export const GET = async (req: NextRequest) => {
 
         return NextResponse.json(
             { success: true, courses, pagination: { total, page, limit } },
-            { status: 200 }
+            { status: 200, headers: authScopedHeaders(admin) }
         );
     } catch (error) {
         console.error("Error fetching training courses:", error);
