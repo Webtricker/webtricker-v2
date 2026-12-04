@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "crypto";
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { verifyAdmin } from "@/utils/validator";
+import { adminGuard, verifyAdmin } from "@/utils/validator";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,8 @@ const secretMatches = (provided: string | null) => {
 export async function POST(req: NextRequest) {
   if (!secretMatches(req.headers.get("x-revalidate-secret"))) {
     try {
-      await verifyAdmin(req);
+      const denied = await adminGuard(req);
+      if (denied) return denied;
     } catch {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }

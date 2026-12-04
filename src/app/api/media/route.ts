@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdmin } from '@/utils/validator';
+import { adminGuard, verifyAdmin } from '@/utils/validator';
 import dbConnect from '@/lib/dbConnect';
 import cloudinary from '@/lib/cloudinary';
 import Media, { IMedia } from '@/models/Media';
@@ -7,7 +7,8 @@ import Media, { IMedia } from '@/models/Media';
 export async function DELETE(req: NextRequest) {
   try {
     await dbConnect();
-    await verifyAdmin(req);
+    const denied = await adminGuard(req);
+    if (denied) return denied;
   } catch (error) {
     return NextResponse.json(
       { success: false, message: (error as Error).message },
@@ -65,7 +66,8 @@ export async function DELETE(req: NextRequest) {
 export async function GET(req: NextRequest) {
   try {
     await dbConnect();
-    await verifyAdmin(req);
+    const denied = await adminGuard(req);
+    if (denied) return denied;
   } catch (error) {
     return NextResponse.json(
       { success: false, message: (error as Error).message },
@@ -103,7 +105,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     await dbConnect();
-    await verifyAdmin(req);
+    const denied = await adminGuard(req);
+    if (denied) return denied;
   } catch (error) {
     return NextResponse.json(
       { success: false, message: (error as Error).message },

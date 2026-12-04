@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import ChatSession from '@/models/ChatSession';
 import { pusherServer } from '@/utils/pusher-server';
-import { verifyAdmin } from '@/utils/validator';
+import { adminGuard, verifyAdmin } from '@/utils/validator';
 import { isSameOrigin, readJsonBody } from '@/lib/security/guard';
 import { getClientIp, rateLimit } from '@/lib/security/rateLimit';
 import { cleanText, isUuid } from '@/lib/security/sanitize';
@@ -57,7 +57,8 @@ export async function POST(req: NextRequest) {
   // Only signed-in staff may speak as the agent; visitors can only post as themselves.
   if (role === 'agent') {
     try {
-      await verifyAdmin(req);
+      const denied = await adminGuard(req);
+      if (denied) return denied;
     } catch {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

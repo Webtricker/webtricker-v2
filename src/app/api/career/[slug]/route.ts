@@ -1,6 +1,6 @@
 import dbConnect from "@/lib/dbConnect";
 import Career from "@/models/Career";
-import { authScopedHeaders, isAdminRequest, verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, adminGuard, verifyAdmin } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -57,7 +57,8 @@ export const PUT = async (req: NextRequest, { params }: Params) => {
   const { slug } = await params;
   try {
     await dbConnect();
-    await verifyAdmin(req);
+    const denied = await adminGuard(req);
+    if (denied) return denied;
 
     const body = await req.json();
     if (!body || Object.keys(body).length === 0) {
@@ -109,7 +110,8 @@ export const DELETE = async (req: NextRequest, { params }: Params) => {
   const { slug } = await params;
   try {
     await dbConnect();
-    await verifyAdmin(req);
+    const denied = await adminGuard(req);
+    if (denied) return denied;
 
     const deleted = await Career.findOneAndDelete({ slug });
     if (!deleted) {

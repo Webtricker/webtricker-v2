@@ -1,6 +1,6 @@
 import dbConnect from "@/lib/dbConnect";
 import Training from "@/models/Training";
-import { verifyAdmin } from "@/utils/validator";
+import { adminGuard, verifyAdmin } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 const seedCourses = [
@@ -751,7 +751,8 @@ const seedCourses = [
 export const POST = async (req: NextRequest) => {
     try {
         await dbConnect();
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
 
         const existing = await Training.countDocuments();
         if (existing > 0) {

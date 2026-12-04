@@ -1,7 +1,7 @@
 import dbConnect from "@/lib/dbConnect";
 import Portfolio from "@/models/Portfolio";
 import Technology from "@/models/Technology";
-import { verifyAdmin } from "@/utils/validator";
+import { adminGuard, verifyAdmin } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server"
 
 export const GET = async () => {
@@ -28,6 +28,9 @@ export const GET = async () => {
 }
 
 export const POST = async (req: NextRequest) => {
+    // Check the admin login before reading or validating the body.
+    const denied = await adminGuard(req);
+    if (denied) return denied;
     try {
         const { name } = await req.json();
         if (!name || typeof name !== "string") {
@@ -38,7 +41,6 @@ export const POST = async (req: NextRequest) => {
         }
 
         await dbConnect();
-        await verifyAdmin(req);
         const res = await Technology.create({ name });
         return NextResponse.json({
             success: true,

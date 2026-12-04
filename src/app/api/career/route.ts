@@ -1,6 +1,6 @@
 import dbConnect from "@/lib/dbConnect";
 import Career from "@/models/Career";
-import { authScopedHeaders, isAdminRequest, verifyAdmin } from "@/utils/validator";
+import { authScopedHeaders, isAdminRequest, adminGuard, verifyAdmin } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 const cleanList = (value: unknown) =>
@@ -70,7 +70,8 @@ export const GET = async (req: NextRequest) => {
 export const POST = async (req: NextRequest) => {
   try {
     await dbConnect();
-    await verifyAdmin(req);
+    const denied = await adminGuard(req);
+    if (denied) return denied;
 
     const body = await req.json();
     if (!body?.slug || !body?.title) {

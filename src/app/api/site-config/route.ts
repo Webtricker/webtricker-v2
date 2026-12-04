@@ -1,6 +1,6 @@
 import connectToDatabase from "@/lib/dbConnect";
 import SiteConfig from "@/models/SiteConfig";
-import { verifyAdmin } from "@/utils/validator";
+import { adminGuard, verifyAdmin } from "@/utils/validator";
 import { NextRequest, NextResponse } from "next/server";
 
 export const GET = async () => {
@@ -30,7 +30,8 @@ export const PUT = async (req: NextRequest) => {
     await connectToDatabase();
 
     try {
-      await verifyAdmin(req);
+      const denied = await adminGuard(req);
+      if (denied) return denied;
     } catch (error) {
       return NextResponse.json(
         { success: false, message: (error as Error).message },

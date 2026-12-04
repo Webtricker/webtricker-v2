@@ -1,7 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/dbConnect";
-import { verifyAdmin } from "@/utils/validator";
+import { adminGuard, verifyAdmin } from "@/utils/validator";
 import Portfolio from "@/models/Portfolio";
 import "@/models/Technology";
 import "@/models/Tag";
@@ -118,7 +118,8 @@ export const DELETE = async (
     const { slug: blogID } = await params;
     try {
         await connectToDatabase();
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
 
         const deletedPortfolio = await Portfolio.findByIdAndDelete(blogID);
 
@@ -152,7 +153,8 @@ export const PUT = async (
 ) => {
     try {
         await connectToDatabase();
-        await verifyAdmin(req);
+        const denied = await adminGuard(req);
+        if (denied) return denied;
 
         const { slug } = await params;
 
