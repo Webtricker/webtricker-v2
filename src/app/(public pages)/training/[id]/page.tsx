@@ -49,17 +49,21 @@ type Course = {
   ogImage?: string;
 };
 
+// Render on demand and cache like the career pages, so a missing course is sent as a real 404
+// (a streamed dynamic render has already sent 200 before notFound() runs).
+export const revalidate = 60;
+export async function generateStaticParams() {
+  return [];
+}
+
 async function getCourse(slug: string): Promise<Course | null> {
-  try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-    const res = await fetch(`${baseUrl}/api/training/${slug}`, { next: { revalidate: 60 } });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data.course ?? null;
-  } catch {
-    return null;
-  }
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+  const res = await fetch(`${baseUrl}/api/training/${encodeURIComponent(slug)}`, { next: { revalidate: 60 } });
+  // Only a real 404 from the API means "no such course"; other failures must not become a cached 404.
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Training API returned ${res.status} for ${slug}`);
+  const data = await res.json();
+  return data.course ?? null;
 }
 
 export async function generateMetadata({

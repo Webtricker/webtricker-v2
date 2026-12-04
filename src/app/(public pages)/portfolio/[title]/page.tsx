@@ -4,7 +4,7 @@ import { getPortfoliosData as studioPortfolios } from "@/utils/pageData";
 import HtmlContentParser from "@/sharedComponets/ui/editor/HtmlContentParser";
 import { ArrowUpRightIcon } from "@/sharedComponets/ui/icons/Icons";
 import BlogPageContainer from "@/sharedComponets/ui/wrapper/BlogPageContainer";
-import NotPageFound from "@/sharedComponets/ui/wrapper/NotPageFound";
+import { notFound } from "next/navigation";
 import { TPortfolio } from "@/types/portfolio";
 import Image from "next/image";
 import React from "react";
@@ -23,16 +23,13 @@ const getPortfolioData = async (slug: string) => {
         next: { revalidate: REVALIDATE_SECONDS },
       }
     );
-    if (!res.ok) {
-      console.error(
-        `Failed to fetch portfolio data for slug: ${slug}, Status: ${res.status}`
-      );
-      return null;
-    }
+    // Only a real 404 from the API means "no such project"; other failures must not become a cached 404.
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`Portfolio API returned ${res.status} for ${slug}`);
     return res.json();
   } catch (error) {
     console.error("Error fetching portfolio data:", error);
-    return null;
+    throw error;
   }
 };
 
@@ -52,8 +49,9 @@ const getAllPortfolioSlugs = async () => {
       return [];
     }
     const { portfolios } = await res.json();
+    // The route segment is [title], so the param must be named "title".
     return portfolios.map((portfolio: TPortfolio) => ({
-      slug: portfolio.slug,
+      title: portfolio.slug,
     }));
   } catch (error) {
     console.error("Error fetching all portfolio slugs:", error);
@@ -141,7 +139,7 @@ export default async function PortfolioDetailsPage({
   const { title } = await params;
   const result = await getPortfolioData(title);
 
-  if (!result?.portfolio) return <NotPageFound />;
+  if (!result?.portfolio) notFound();
 
   const portfolio = result.portfolio as TPortfolio;
 
