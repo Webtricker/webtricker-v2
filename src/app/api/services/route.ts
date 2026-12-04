@@ -33,7 +33,8 @@ const normalizeServicePayload = (body: Record<string, any>) => {
     tags: Array.isArray(body.tags) ? body.tags.map(asObjectId) : [],
     subServices: Array.isArray(body.subServices) ? body.subServices : [],
     featured: Boolean(body.featured),
-    published: Boolean(body.published),
+    // The admin form has no published toggle, and every service it creates is shown on the site.
+    published: body.published === undefined ? true : Boolean(body.published),
   };
 };
 

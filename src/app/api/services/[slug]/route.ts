@@ -32,7 +32,8 @@ const normalizeServicePayload = (body: Record<string, any>) => {
         tags: Array.isArray(body.tags) ? body.tags.map(asObjectId) : [],
         subServices: Array.isArray(body.subServices) ? body.subServices : [],
         featured: Boolean(body.featured),
-        published: Boolean(body.published),
+        // Only change published when the request sends it; the admin form does not, and must not reset it to false.
+        ...(body.published !== undefined && { published: Boolean(body.published) }),
     };
 };
 

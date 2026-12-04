@@ -44,14 +44,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // ==== Dynamic: Services ====
     const servicesData = (await getServicesData()) || [];
-    const servicePages: MetadataRoute.Sitemap = servicesData.map(
-      (service: { slug: string; updatedAt?: string }) => ({
+    // No lastmod: updatedAt was bulk-rewritten on 2026-11-17 and there is no real content-modified date.
+    const servicePages: MetadataRoute.Sitemap = servicesData
+      .filter((service: { published?: boolean }) => service.published !== false)
+      .map((service: { slug: string }) => ({
         url: `${baseUrl}/services/${encodeURIComponent(service.slug)}`,
-        ...(service.updatedAt && { lastModified: new Date(service.updatedAt) }),
         changeFrequency: "monthly" as const,
         priority: 0.7,
-      })
-    );
+      }));
 
     // ==== Dynamic: Portfolios ====
     const portfolioData = (await getPortfoliosData(999)) || [];
