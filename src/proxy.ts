@@ -25,6 +25,18 @@ function cleanBlogSlug(slug: string): string {
     .replace(/^-+|-+$/g, "");       // trim leading/trailing hyphens
 }
 
+// Old blog slugs (from Search Console) -> the post's current slug. Keys are already cleaned by cleanBlogSlug,
+// so every raw or encoded variant (colon, apostrophe, &, trailing ...) lands on the current slug in one 301.
+const LEGACY_BLOG_SLUGS: Record<string, string> = {
+  "how-to-write-content-for-amazon-affiliate-site": "how-to-write-the-best-content-for-an-amazon-affiliate-site",
+  "how-to-write-best-amazon-affiliate-content": "how-to-write-the-best-content-for-an-amazon-affiliate-site",
+  "amazon-affiliate-marketing-beginners-guide": "introduction-to-amazon-affiliate-marketing-a-beginners-guide",
+  "ppc-marketing-techniques-and-strategies": "ppc-marketing-techniques-and-strategies-a-complete-performance-guide",
+  "yoast-seo-simplified-how-to-rank-higher-on-search-engine": "yoast-seo-simplified-a-complete-guide-to-higher-search-rankings",
+  "learn-about-seo-services-introduction-and-more": "what-are-seo-services-business-guide",
+  "web-for-marketing-your-complete-guide-to-reach-online-excellence": "web-for-marketing-your-complete-guide-to-online-excellence",
+};
+
 // Category archive ids are Mongo ObjectIds. Unknown or malformed ids get their 404 here: the page itself
 // streams under the root loading boundary, so by the time it calls notFound() a 200 has already been sent.
 const OBJECT_ID = /^[a-f\d]{24}$/i;
@@ -63,12 +75,17 @@ export async function proxy(request: NextRequest) {
   // 301-redirect dirty blog slugs to their clean equivalents
   if (pathname.startsWith("/blog/")) {
     const rawSlug = pathname.slice("/blog/".length);
-    // nextUrl.pathname is already decoded, but guard against double-encoding
-    const decodedSlug = decodeURIComponent(rawSlug);
+    // nextUrl.pathname is already decoded, but guard against double-encoding (and malformed % sequences)
+    let decodedSlug = rawSlug;
+    try {
+      decodedSlug = decodeURIComponent(rawSlug);
+    } catch {}
     const cleanSlug = cleanBlogSlug(decodedSlug);
-    if (cleanSlug !== decodedSlug) {
+    // Clean first, then map a retired slug to the current one, so the visitor gets a single hop.
+    const target = LEGACY_BLOG_SLUGS[cleanSlug] ?? cleanSlug;
+    if (target !== decodedSlug) {
       const url = request.nextUrl.clone();
-      url.pathname = `/blog/${cleanSlug}`;
+      url.pathname = `/blog/${target}`;
       return NextResponse.redirect(url, { status: 301 });
     }
   }
