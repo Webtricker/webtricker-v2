@@ -56,11 +56,30 @@ const nextConfig: NextConfig = {
       ["content-marketing", "digital-marketing"],
       ["it-training-internship-programs", "training"],
     ];
-    return map.map(([from, to]) => ({
-      source: `/services/${from}`,
-      destination: `/services/${to}`,
-      statusCode: 301 as const,
-    }));
+    // Training courses once used numeric ids (/training/1 .. /training/9, see commit 4aebc82); now slugs.
+    const trainingIds: [string, string][] = [
+      ["1", "web-design"],
+      ["2", "web-development"],
+      ["3", "graphic-design"],
+      ["4", "ui-ux-design"],
+      ["5", "digital-marketing"],
+      ["6", "cms-development"],
+      ["7", "mern-stack-development"],
+      ["8", "basic-computer-and-ai-tools-training"],
+      ["9", "microsoft-office-tools-training"],
+    ];
+    return [
+      ...map.map(([from, to]) => ({
+        source: `/services/${from}`,
+        destination: `/services/${to}`,
+        statusCode: 301 as const,
+      })),
+      ...trainingIds.map(([id, slug]) => ({
+        source: `/training/${id}`,
+        destination: `/training/${slug}`,
+        statusCode: 301 as const,
+      })),
+    ];
   },
   async headers() {
     return [
